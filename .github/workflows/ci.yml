@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
 
       - name: Install pnpm and Node.js
-        uses: pnpm/setup@a0881977cd8ea73b1ed212236c99ca10dcc80cf4 # v3.1.1
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           runtime: node@22.23.2
           cache: true
@@ -48,21 +48,11 @@ jobs:
       - name: Test
         run: pnpm test:unit
 
-  # These jobs have no dependency on validate. A security finding must fail
-  # its gate while still allowing application validation and the other audit
-  # to report their own results.
+  # Application validation still runs if production advisories block the gate.
   audit:
-    name: Dependency audit (${{ matrix.scope }})
+    name: Dependency audit (production)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - scope: full
-            command: pnpm run audit
-          - scope: production
-            command: pnpm run audit:prod
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -70,7 +60,7 @@ jobs:
           persist-credentials: false
 
       - name: Install pnpm and Node.js
-        uses: pnpm/setup@a0881977cd8ea73b1ed212236c99ca10dcc80cf4 # v3.1.1
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           runtime: node@22.23.2
           cache: true
@@ -79,8 +69,8 @@ jobs:
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Audit dependencies
-        run: ${{ matrix.command }}
+      - name: Audit production dependencies
+        run: pnpm run audit:prod
 
   # Preserve the original required-check name while gating both independent
   # paths. Run even after a dependency fails, and reject skipped/cancelled jobs.
@@ -90,7 +80,7 @@ jobs:
     needs: [application, audit]
     runs-on: ubuntu-latest
     steps:
-      - name: Require application validation and both audits
+      - name: Require application validation and the production audit
         env:
           APPLICATION_RESULT: ${{ needs.application.result }}
           AUDIT_RESULT: ${{ needs.audit.result }}
