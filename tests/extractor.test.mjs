@@ -375,3 +375,36 @@ test("prices retain the supported range and currency cents without partial match
     assert.equal(extractListing(source).askingPrice, expected, source);
   }
 });
+
+test("seller concessions, past offers and alternative parcel prices stay unconfirmed", () => {
+  for (const source of [
+    "A $15,000 appliance credit is included at closing.",
+    "The seller is contributing $17,500 in credits.",
+    "Seller credit of $20,000 available.",
+    "Annual dues $12,000.",
+    "The house was listed at $425,000 last year.",
+    "Offered at $425,000 in 2024.",
+    "Asking price $350,000 or $1,800,000 depending on parcel.",
+    "Asking price $350,000 or $7,500 depending on parcel.",
+    "Asking $385,000,00.",
+  ]) {
+    const result = extractListingWithEvidence(source);
+    assert.equal(result.facts.askingPrice, null, source);
+    assert.equal(result.matches.askingPrice, null, source);
+  }
+});
+
+test("a price before a comma stays exact and distinct from a concession", () => {
+  for (const source of [
+    "Asking $385,000, 3 beds.",
+    "Asking $385,000 with a $25,000 seller credit.",
+    "Seller credit of $25,000. Asking $385,000.",
+  ]) {
+    const { facts, matches } = extractListingWithEvidence(source);
+    assert.equal(facts.askingPrice, 385000, source);
+    assert.equal(matches.askingPrice.quote, "$385,000");
+    assert.equal(source.slice(matches.askingPrice.charStart, matches.askingPrice.charEnd), "$385,000");
+  }
+  assert.equal(extractListing("Asking price $7,500.").askingPrice, 7500);
+  assert.equal(extractListing("No, garage, 3 beds.").beds, 3);
+});
