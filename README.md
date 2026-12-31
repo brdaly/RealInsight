@@ -156,7 +156,7 @@ and Worker headers; it does not establish deployed static-asset header coverage.
 
 ## Validation
 
-    pnpm audit
+    pnpm run audit:prod
     pnpm lint
     pnpm typecheck
     pnpm build
@@ -173,9 +173,14 @@ negation-aware deal-breakers, synthetic-demo provenance, the absence of legacy
 offer, photo, and market-ranking surfaces, confirmation requirements, session
 security, rate-limit identity handling, and the bounded OpenAI contract.
 
-GitHub Actions repeats the dependency audit, lint, type-check, production build,
-and unit tests on every pull request and every push to `main`, using Node
-22.23.2 and pnpm 11.9.0.
+GitHub Actions uses Node 22.23.2 and pnpm 11.9.0 on pull requests and pushes
+to `main`. The required CI result combines application checks with a production
+audit that fails on high or critical advisories.
+
+On Mondays at 13:17 UTC, a separate [full audit](.github/workflows/weekly-audit.yml)
+checks `main`, including build tools. Run `pnpm audit` locally for details.
+Findings open or update one tracking issue with counts and a run link. A clean
+report closes it. An audit error leaves it unchanged.
 
 ## Security and licensing
 
