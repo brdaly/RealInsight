@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Update Vite to 8.3.7 and refresh advisory overrides for cross-spawn,
+  js-yaml, minimatch, semver, terser and ws. Keep both audit gates enabled.
+
 ### Changed
 - Updated the dependency baseline to Next.js 16.4.5, React 19.3.1, vinext 1.4.4,
   Vite 8.3.6, and Wrangler 4.158.0, with advisory-specific transitive patches.
@@ -17,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   become a tour candidate, regardless of aggregate fact coverage.
 
 ### Fixed
+- Keep seller credits, past offers and competing parcel prices from producing
+  a false budget match. Preserve exact price spans next to punctuation.
+- Recognise common denials and hyphenated buyer rules when checking listing
+  evidence. Keep the original excerpt in the decision brief.
 - Extract seven-figure asking prices without substituting taxes or comparable
   sales. Prefer explicit asking-price labels and leave competing amounts
   unknown for visitor confirmation.

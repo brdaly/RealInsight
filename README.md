@@ -52,8 +52,15 @@ receive synthetic credit. A model response cannot override a buyer’s budget or
 deal-breaker and cannot generate a valuation or offer recommendation.
 
 An unknown asking price always requires verification, even when the other
-facts are complete. The extractor prefers an explicitly labelled asking price
-and leaves ambiguous competing amounts unknown for visitor review.
+facts are complete. The extractor filters identified costs and past prices,
+then leaves competing amounts and unlabelled figures below $10,000 unknown.
+An explicit asking price can be lower. Check the quoted excerpt and confirm
+the current price before evaluation. These text rules cannot establish whether
+the listing is current.
+
+Buyer rules match both spaced and hyphenated phrases such as “cash only”
+and “cash-only”. The evidence ledger keeps the original wording. Check the
+context of any reported condition, especially when a listing denies one.
 
 ## Privacy and storage
 

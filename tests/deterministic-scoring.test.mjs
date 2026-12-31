@@ -127,3 +127,24 @@ test("a later affirmative feature supplies the exact supported excerpt", () => {
   assert.equal(match.charStart, text.lastIndexOf("garage"));
   assert.equal(text.slice(match.charStart, match.charEnd), match.quote);
 });
+
+test("seller credits and historic asking prices cannot create an in-budget tour candidate", () => {
+  for (const amount of ["Seller offers $19,500 in credits.", "Listed at $325,000 in 2023."]) {
+    const result = evaluate(clearFit.replace("$382,000", amount));
+    assert.equal(result.decision, "verify_first", amount);
+    assert.equal(result.findings.find((item) => item.kind === "cost").outcome, "unknown");
+  }
+  const overBudget = evaluate(clearFit.replace("$382,000", "Offered at $825,000 with a $19,500 seller credit."));
+  assert.equal(overBudget.decision, "stop");
+  assert.match(overBudget.hardStops.join(" "), /above your maximum budget/i);
+});
+
+test("the second denied condition stays unsupported until an affirmative mention", () => {
+  const denial = "No reported water damage or foundation issue.";
+  assert.equal(findSupportedPhrase(denial, "foundation issue"), null);
+  assert.equal(evaluate(clearFit + "\n" + denial).decision, "tour_candidate");
+  const source = denial + " A foundation issue was later discovered.";
+  const match = findSupportedPhrase(source, "foundation issue");
+  assert.equal(match.charStart, source.lastIndexOf("foundation issue"));
+  assert.equal(source.slice(match.charStart, match.charEnd), match.quote);
+});
