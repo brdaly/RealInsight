@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { extractListingWithEvidence, isNegated } from "../lib/extractor.mjs";
+import { extractListing, extractListingWithEvidence, isNegated } from "../lib/extractor.mjs";
 import { findSupportedPhrase } from "../lib/scoring.mjs";
 
 const price = (text) => extractListingWithEvidence(text).facts.askingPrice;
@@ -114,4 +114,51 @@ test("the negation guard keeps the behaviour its own documentation claims", () =
   assert.equal(isNegated("No HOA | 3 beds", "No HOA | ".length), false);
   assert.equal(isNegated("No HOA and the home has 3 beds", "No HOA and the home has ".length), false);
   assert.equal(isNegated("Don't miss this charming 3 bed", "Don't miss this charming ".length), false);
+});
+
+test("a partitive quantifier states the set it ranges over", () => {
+  // The harmful direction, and the reason this group exists. "Not all of the
+  // water damage has been repaired" discloses water damage; read as a denial it
+  // cleared the buyer's own deal-breaker and reported "no explicit condition
+  // warning was found" on a listing that names one.
+  assert.equal(
+    isNegated("Not all of the water damage in the basement has been repaired.", "Not all of the ".length),
+    false,
+  );
+  assert.equal(findSupportedPhrase("Not all of the water damage has been repaired.", "water damage")?.quote, "water damage");
+
+  // The same construction over a count asserts the count.
+  assert.equal(extractListing("None of the 3 bedrooms have carpet.").beds, 3);
+  assert.equal(extractListing("Neither of the 2 baths has been updated.").baths, 2);
+  assert.equal(extractListing("Not all of the 4 bedrooms are on the second floor.").beds, 4);
+  assert.equal(extractListing("None of the 1,850 sq ft is below grade.").squareFeet, 1850);
+});
+
+test("a denial is still a denial without a quantifier after the negator", () => {
+  // The partitive rule must not reach the absence-of-evidence wording it sits
+  // beside: "of" there follows an evidentiary noun, not the negator.
+  assert.equal(isNegated("There is no evidence of water damage here.", "There is no evidence of ".length), true);
+  assert.equal(isNegated("There is no known water damage here.", "There is no known ".length), true);
+  assert.equal(isNegated("The home does not appear to have a garage.", "The home does not appear to have a ".length), true);
+  assert.equal(extractListing("There are no 3 beds here.").beds, null);
+  assert.equal(findSupportedPhrase("No evidence of water damage.", "water damage"), null);
+});
+
+test("an additive idiom reaching past a determiner still states the fact", () => {
+  // Every word of "to mention" is independently a linking word, so the gap
+  // passed the word test and the negation landed on a fact being asserted.
+  assert.equal(extractListing("Lovely home, not to mention the 3 bed layout.").beds, 3);
+  assert.equal(extractListing("Not only 3 beds, but also a study.").beds, 3);
+  // Scoped to the idiom: "only" after a different negator still denies.
+  assert.equal(extractListing("The home never had only 3 beds.").beds, null);
+});
+
+test("fee simple is the tenure, not a charge against the price", () => {
+  assert.equal(price("Beautiful oceanfront condo. $425,000 fee simple. Status: Active."), 425000);
+  assert.equal(price("Offered at $425,000 fee simple."), 425000);
+  assert.equal(price("$425,000 leasehold."), 425000);
+  // The charges the same alternation exists for are still removed.
+  assert.equal(price("HOA dues $450 per month."), null);
+  assert.equal(price("Annual fees $3,600."), null);
+  assert.equal(price("The seller is contributing $17,500 in credits."), null);
 });
