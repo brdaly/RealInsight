@@ -8,15 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security
-- Update Vite to 8.3.7 and refresh advisory overrides for cross-spawn,
-  js-yaml, minimatch, semver, terser and ws. Keep both audit gates enabled.
+- Refresh advisory overrides for cross-spawn, js-yaml, minimatch, semver,
+  terser and ws, and update Vite past the advisory that prompted it. Versions
+  are not named here because this section moves with every routine dependency
+  merge; `package.json` and `pnpm-workspace.yaml` are the source of truth until
+  these entries are cut into a release.
 
 ### Changed
-- Updated the dependency baseline to Next.js 16.4.5, React 19.3.1, vinext 1.4.4,
-  Vite 8.3.6, and Wrangler 4.158.0, with advisory-specific transitive patches.
-- Application validation and the full and production dependency audits run as
-  independent CI jobs. A failed audit no longer prevents application checks
-  from reporting, and each audit retains its high-severity failure gate.
+- Updated the dependency baseline for Next.js, React, vinext, Vite and Wrangler,
+  with advisory-specific transitive patches. See `package.json` for the versions
+  currently pinned.
+- CI gates on the production dependency audit, which runs as a job independent
+  of application validation, so a failed audit no longer prevents application
+  checks from reporting. The full audit, which also covers development
+  dependencies, moved to a scheduled weekly workflow that reports rather than
+  blocks a pull request.
 - Scoring contract `ri-v2.1` requires a known asking price before a listing can
   become a tour candidate, regardless of aggregate fact coverage.
 
